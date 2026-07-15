@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trackball Remap — WASD, gamepad &amp; button remapping for gaming and wrist-friendly ergonomics</title>
+<meta name="description" content="A Windows app that converts a trackball's rolling motion into WASD or a gamepad stick and remaps every button and the wheel — built for gaming, and for anyone who finds a mouse or keyboard hard on the wrists.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><ellipse cx=%2216%22 cy=%2220%22 rx=%2214%22 ry=%2210%22 fill=%22%233a3a44%22/><circle cx=%2216%22 cy=%2213%22 r=%228%22 fill=%22%234cc2ff%22/></svg>">
+<style>
+  :root{
+    --bg:#1B1B1F; --card:#26262C; --card-hover:#2E2E35; --border:#3A3A44;
+    --text:#F2F2F7; --dim:#9B9BA7; --accent:#4CC2FF; --accent-dim:#2E86B3;
+    --success:#4ADE80; --danger:#FF6B6B;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.55;
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px}
+
+  header.nav{
+    position:sticky; top:0; z-index:10; backdrop-filter:blur(10px);
+    background:rgba(27,27,31,.85); border-bottom:1px solid var(--border);
+  }
+  header.nav .wrap{display:flex; align-items:center; gap:10px; height:60px}
+  header.nav .brand{display:flex; align-items:center; gap:10px; font-weight:600; margin-right:auto}
+  header.nav nav{display:flex; gap:22px; font-size:14px; color:var(--dim)}
+  header.nav nav a{color:var(--dim)}
+  header.nav nav a:hover{color:var(--text); text-decoration:none}
+
+  .hero{padding:88px 0 64px; text-align:center}
+  .hero .badge{
+    display:inline-block; font-size:12px; color:var(--accent); background:rgba(76,194,255,.1);
+    border:1px solid rgba(76,194,255,.35); padding:4px 12px; border-radius:999px; margin-bottom:20px;
+  }
+  .hero h1{font-size:44px; line-height:1.15; margin:0 0 18px; font-weight:700}
+  .hero h1 span{color:var(--accent)}
+  .hero p.lead{font-size:18px; color:var(--dim); max-width:640px; margin:0 auto 34px}
+  .cta-row{display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:8px;
+    font-weight:600; font-size:15px; border:1px solid var(--border); cursor:pointer;
+  }
+  .btn:hover{text-decoration:none}
+  .btn-primary{background:var(--accent); color:#0b1b22; border-color:var(--accent)}
+  .btn-primary:hover{background:#6fd0ff}
+  .btn-secondary{background:var(--card-hover); color:var(--text)}
+  .btn-secondary:hover{background:#3a3a44}
+
+  section{padding:56px 0}
+  section h2{font-size:26px; margin:0 0 8px}
+  section p.section-sub{color:var(--dim); margin:0 0 32px; max-width:640px}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px}
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px;
+  }
+  .card h3{margin:0 0 8px; font-size:16px; display:flex; align-items:center; gap:10px}
+  .card p{margin:0; color:var(--dim); font-size:14px}
+  .card .icon{
+    width:34px; height:34px; border-radius:8px; background:rgba(76,194,255,.12);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .icon svg{width:18px; height:18px; stroke:var(--accent); fill:none; stroke-width:1.8}
+
+  .tiers{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px}
+  .tier{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; position:relative}
+  .tier .step{
+    position:absolute; top:20px; right:20px; font-size:12px; color:var(--dim);
+    border:1px solid var(--border); border-radius:999px; padding:2px 10px;
+  }
+  .tier h3{margin:0 0 10px; font-size:17px}
+  .tier p{color:var(--dim); font-size:14px; margin:0 0 12px}
+  .tier .tag{
+    display:inline-block; font-size:11px; padding:3px 9px; border-radius:6px; font-weight:600;
+  }
+  .tag-builtin{background:rgba(74,222,128,.12); color:var(--success)}
+  .tag-optional{background:rgba(76,194,255,.12); color:var(--accent)}
+
+  ol.steps{counter-reset:step; list-style:none; padding:0; margin:0; display:grid; gap:14px}
+  ol.steps li{
+    counter-increment:step; background:var(--card); border:1px solid var(--border);
+    border-radius:10px; padding:16px 18px 16px 54px; position:relative; color:var(--dim); font-size:14px;
+  }
+  ol.steps li::before{
+    content:counter(step); position:absolute; left:16px; top:50%; transform:translateY(-50%);
+    width:26px; height:26px; border-radius:50%; background:var(--accent); color:#0b1b22;
+    font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center;
+  }
+  ol.steps li strong{color:var(--text)}
+  ol.steps li code{
+    background:var(--card-hover); border:1px solid var(--border); border-radius:4px;
+    padding:1px 6px; font-size:13px; color:var(--text); font-family:Consolas,"SF Mono",monospace;
+  }
+
+  .roadmap ul{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+  .roadmap li{
+    background:var(--card); border:1px solid var(--border); border-radius:10px;
+    padding:12px 16px; color:var(--dim); font-size:14px; display:flex; gap:10px; align-items:baseline;
+  }
+  .roadmap li::before{content:"○"; color:var(--accent); font-size:11px}
+
+  #download .card{text-align:center}
+  #download .btn-primary{margin-top:6px}
+  #download small{display:block; margin-top:14px; color:var(--dim); font-size:12px}
+
+  footer{border-top:1px solid var(--border); padding:32px 0; color:var(--dim); font-size:13px}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px}
+  footer a{color:var(--dim)}
+  footer a:hover{color:var(--accent)}
+
+  @media (max-width:640px){
+    .hero h1{font-size:32px}
+    header.nav nav{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 32 32"><ellipse cx="16" cy="20" rx="14" ry="10" fill="#3a3a44"/><circle cx="16" cy="13" r="8" fill="#4CC2FF"/></svg>
+      Trackball Remap
+    </div>
+    <nav>
+      <a href="#accessibility">Accessibility</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#get-started">Get started</a>
+      <a href="#download">Download</a>
+      <a id="nav-repo-link" href="#" target="_blank" rel="noopener">Source</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="badge">Windows · driver-free by default · gaming &amp; wrist-friendly ergonomics</span>
+    <h1>Turn a trackball into <span>WASD</span>,<br>buttons, or a virtual <span>gamepad</span>.</h1>
+    <p class="lead">
+      Point a spare trackball at movement duty while your main mouse keeps aiming.
+      Roll the ball for WASD or an analog stick, remap every button and the wheel to
+      keyboard keys, and keep it all invisible to games with an optional kernel driver.
+      Built for competitive gaming — and for anyone whose wrists can't take a
+      keyboard or mouse for hours at a time.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#download">Download latest release</a>
+      <a class="btn btn-secondary" id="hero-repo-link" href="#" target="_blank" rel="noopener">View source on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<section id="accessibility">
+  <div class="wrap">
+    <h2>An ergonomic alternative, not just a gaming trick</h2>
+    <p class="section-sub">Standard WASD asks your fingers to hold a keyboard-flexed position for the whole session; standard mouse aiming asks your wrist to extend and pronate through thousands of small, repeated movements. Both are common aggravators for people managing wrist or hand strain, including carpal tunnel syndrome.</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7z"/></svg></span>Why a trackball helps</h3>
+        <p>A trackball stays still — you roll the ball with your thumb or fingers while your hand and wrist rest in one relaxed, stable position. That's why occupational therapists often suggest trackballs over mice as a lower-strain input device.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M9 15h6"/></svg></span>Without giving up movement keys</h3>
+        <p>Trackballs are great for pointing, but games still expect WASD or a stick for movement — normally forcing you back onto a keyboard. This app converts the ball's roll into exactly that input, so one relaxed hand position covers both.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>Every button, one hand</h3>
+        <p>Remap buttons and the wheel to whatever keys a game or workflow needs, and use layers to reach far more actions than the physical buttons on the device — no reaching for a second peripheral.</p>
+      </div>
+    </div>
+    <p class="section-sub" style="margin-top:22px; font-size:12.5px">
+      This is general ergonomic information, not medical advice. If you have a diagnosed
+      condition like carpal tunnel syndrome, please work with a doctor or occupational
+      therapist on what's right for your hands.
+    </p>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Features</h2>
+    <p class="section-sub">Every mouse or trackball plugged in is detected individually and remapped on its own — your aiming mouse is never touched.</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M9 15h6"/></svg></span>Ball → keys, three feels</h3>
+        <p>Hold-while-rolling for continuous movement, Pulse-per-distance for menus, or Joystick mode where displacement holds the key like a stick direction.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="10" r="1.4"/><circle cx="18.5" cy="13" r="1.4"/></svg></span>Ball → gamepad stick</h3>
+        <p>Drive the left or right stick of a virtual Xbox 360 controller instead — velocity-based or position-based deflection, tunable sensitivity.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 12h16M4 6h16M4 18h10"/></svg></span>Layers</h3>
+        <p>Any number of parallel configurations per device. Bind a button to hold-shift or toggle between them in-game — movement resets on every switch.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>Buttons &amp; wheel → keys</h3>
+        <p>Left/right/middle/back/forward buttons and both wheel axes each map to any keyboard key. Unmapped controls pass through untouched.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>Absolute cursor blocking</h3>
+        <p>A remapped trackball simply cannot move the Windows cursor while blocked — exclusive-capture at the hook, or full kernel-level filtering with the driver.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7z"/></svg></span>Invisible to games</h3>
+        <p>The optional Interception kernel driver filters input before Raw-Input-reading games (like Overwatch) ever see the original device.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="section-sub">Three tiers, each layered on top of the last — use only what you need.</p>
+    <div class="tiers">
+      <div class="tier">
+        <span class="step">Tier 1</span>
+        <span class="tag tag-builtin">Built in, no install</span>
+        <h3>Raw Input + low-level hook</h3>
+        <p>Raw Input identifies which physical device produced every event; a low-level mouse hook blocks cursor movement via exclusive capture, and SendInput injects the resulting keys with hardware scan codes.</p>
+      </div>
+      <div class="tier">
+        <span class="step">Tier 2</span>
+        <span class="tag tag-optional">Optional driver</span>
+        <h3>Interception kernel driver</h3>
+        <p>Filters every mouse stroke before Windows — or any game reading Raw Input — can see it. Remapped devices become invisible at the source, and keys are injected at driver level.</p>
+      </div>
+      <div class="tier">
+        <span class="step">Tier 3</span>
+        <span class="tag tag-optional">Optional driver</span>
+        <h3>ViGEmBus virtual gamepad</h3>
+        <p>Plugs in a virtual Xbox 360 controller that ball movement can drive as an analog stick — for games and menus that expect a gamepad instead of WASD.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="get-started">
+  <div class="wrap">
+    <h2>Get started</h2>
+    <p class="section-sub">The app runs immediately with no install. The two drivers below are optional — add them only if you hit their specific case.</p>
+    <ol class="steps">
+      <li><strong>Download and run</strong> — self-contained, no .NET install needed. Select your trackball in the device list (roll the ball — its row lights up).</li>
+      <li><strong>Enable it</strong> — flip <em>Remap this device</em> on, enable <em>Ball movement</em>, and tune sensitivity to taste. <code>F8</code> instantly suspends everything if you ever lose cursor control.</li>
+      <li><strong>Gaming and Raw-Input games</strong> — if a game still sees your trackball (common in competitive shooters), install the Interception driver from the <code>driver/</code> folder: <code>install-interception.exe /install</code> as admin, then reboot.</li>
+      <li><strong>Want a gamepad stick instead of WASD?</strong> — install <a href="https://github.com/nefarius/ViGEmBus/releases" target="_blank" rel="noopener">ViGEmBus</a>, then set a layer's movement output to <em>Gamepad — left/right stick</em>.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p class="section-sub">Every tagged release is built automatically from source on a real Windows machine.</p>
+    <div class="card">
+      <p style="color:var(--text); font-size:15px; margin-bottom:4px">Latest Windows build (self-contained .exe + optional drivers)</p>
+      <a class="btn btn-primary" id="download-link" href="#" target="_blank" rel="noopener">Go to latest release ↗</a>
+      <small>Or browse <a id="all-releases-link" href="#" target="_blank" rel="noopener">all releases</a> on GitHub.</small>
+    </div>
+  </div>
+</section>
+
+<section class="roadmap">
+  <div class="wrap">
+    <h2>Roadmap</h2>
+    <ul>
+      <li>Keyboard-to-keyboard remapping</li>
+      <li>Gamepad buttons/triggers/D-pad as button-mapping targets</li>
+      <li>Per-game profiles that auto-switch on foreground window</li>
+      <li>macOS equivalent</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Trackball Remap — MIT licensed. Bundles Interception (Francisco Lopes, non-commercial use) and ViGEmClient (MIT, Nefarius Software Solutions).</span>
+    <span><a id="footer-repo-link" href="#" target="_blank" rel="noopener">GitHub repository</a></span>
+  </div>
+</footer>
+
+<script>
+  // On a GitHub Pages project site, location.hostname is "<owner>.github.io"
+  // and the first path segment is the repo name — build every repo-relative
+  // link from that so this page never needs hardcoded owner/repo strings.
+  (function () {
+    var owner = location.hostname.split('.')[0];
+    var seg = location.pathname.split('/').filter(Boolean);
+    var repo = seg.length ? seg[0] : 'trackball-remap';
+    var isPages = location.hostname.endsWith('github.io');
+    var repoUrl = isPages ? 'https://github.com/' + owner + '/' + repo : '#';
+
+    var links = {
+      'nav-repo-link': repoUrl,
+      'hero-repo-link': repoUrl,
+      'footer-repo-link': repoUrl,
+      'download-link': repoUrl + '/releases/latest',
+      'all-releases-link': repoUrl + '/releases',
+    };
+    Object.keys(links).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.href = links[id];
+    });
+  })();
+</script>
+
+</body>
+</html>

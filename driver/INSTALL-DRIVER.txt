@@ -1,0 +1,23 @@
+Trackball Remap — optional kernel drivers
+=========================================
+
+1) INTERCEPTION (strongly recommended for gaming)
+   Makes blocking/remapping invisible to games that read Raw Input (Overwatch etc.)
+   and injects keys as if typed on your real keyboard.
+     - Admin Command Prompt in this folder:  install-interception.exe /install
+     - Reboot. App footer shows green "Kernel driver active".
+     - Uninstall: install-interception.exe /uninstall  (+ reboot)
+
+2) VIGEMBUS (needed only for gamepad-stick output)
+   Creates the virtual Xbox 360 controller that ball movement can drive.
+     - Download the latest x64 setup from:
+         https://github.com/nefarius/ViGEmBus/releases
+       (file like ViGEmBus_1.22.0_x64_arm64.exe) and run it. No reboot usually needed.
+     - In the app, set a layer's movement Output to "Gamepad — left/right stick".
+       The status line under Output turns green when the virtual pad is live.
+
+Notes:
+- Both drivers are widely used community standards (AutoHotInterception, DS4Windows).
+  No absolute anti-cheat guarantees — use judgment in ranked/competitive play.
+- Licenses included. Interception: Francisco Lopes (non-commercial use).
+  ViGEmClient: MIT, Nefarius Software Solutions.

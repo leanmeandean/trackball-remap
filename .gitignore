@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+publish/
+stage/
+*.user
+.vs/
+
+# This project's cloud-sandbox build scratch (not part of the repo) —
+# safe to leave in the folder or delete locally; git will never see it.
+_to_delete/
+dist/
+dotnet-sdk-*.tar
+dotnet-sdk-*.tar.gz
+*.nupkg
+Interception/
+TrackballRemap-source*.zip
+TrackballRemap-v*-win-x64.zip
+*.zip.part*
+
+# OS cruft
+.DS_Store
+Thumbs.db
+.probe

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>TrackballRemap</AssemblyName>
+    <RootNamespace>TrackballRemap</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.4.0</Version>
+    <Product>Trackball Remap</Product>
+    <Description>Convert trackball movement to WASD and remap mouse buttons for gaming.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup Condition="Exists('lib/interception.dll')">
+    <!-- User-mode library for the optional Interception kernel-driver backend.
+         Ships next to the exe; the app runs fine without it (hook fallback). -->
+    <None Update="lib/interception.dll" Link="interception.dll" TargetPath="interception.dll"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('lib/ViGEmClient.dll')">
+    <!-- Client library for the optional ViGEmBus virtual gamepad backend. -->
+    <None Update="lib/ViGEmClient.dll" Link="ViGEmClient.dll" TargetPath="ViGEmClient.dll"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+
+</Project>

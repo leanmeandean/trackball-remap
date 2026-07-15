@@ -1,0 +1,51 @@
+name: Build and release
+
+# Runs on a real Windows machine with full internet access — so, unlike the
+# cloud sandbox this project was originally built in, it needs none of the
+# manual NuGet-package/SDK workarounds documented in the project history.
+# Push a tag like "v0.5.0" to build and publish a release automatically.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: {} # allows a manual run from the Actions tab too
+
+permissions:
+  contents: write # needed to create the GitHub Release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish self-contained single-file exe
+        run: >
+          dotnet publish src/TrackballRemap/TrackballRemap.csproj
+          -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:EnableSingleFileAnalyzer=false
+          -o publish
+
+      - name: Assemble release package
+        shell: pwsh
+        run: |
+          $stage = "stage"
+          New-Item -ItemType Directory -Path "$stage/driver" -Force | Out-Null
+          Copy-Item "publish/TrackballRemap.exe" "$stage/"
+          Copy-Item "driver/*" "$stage/driver/" -Recurse
+          $zipName = "TrackballRemap-$($env:GITHUB_REF_NAME)-win-x64.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath $zipName
+          echo "ZIP_NAME=$zipName" >> $env:GITHUB_ENV
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP_NAME }}
+          generate_release_notes: true
